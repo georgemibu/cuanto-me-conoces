@@ -32,7 +32,7 @@ export default function FinalPage() {
         <div className="stats">
           <div><strong>{state.rounds ?? 0}</strong><span>rondas</span></div>
           <div><strong>{players.length}</strong><span>jugadores</span></div>
-          <div><strong>{Math.max(...players.map((player) => player.streak))}</strong><span>mejor racha final</span></div>
+          <div><strong>{Math.max(...players.map((player) => player.bestStreak))}</strong><span>mejor racha final</span></div>
         </div>
         <div className="actions">
           <button className="button primary" onClick={() => navigate('/config')}>Iniciar revancha</button>

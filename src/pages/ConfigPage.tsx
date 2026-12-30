@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { questionCategories } from '../data/questions'
+import { questionCategories, questions } from '../data/questions'
+import { filterQuestions } from '../game/utils'
 import type { Category, Difficulty, GameConfig } from '../types/game'
 
 export default function ConfigPage() {
@@ -25,10 +26,14 @@ export default function ConfigPage() {
   const submit = (event: FormEvent) => {
     event.preventDefault()
     const cleanNames = names.map((name) => name.trim()).filter(Boolean)
-    if (cleanNames.length < 2) return setError('Ingresá al menos dos participantes.')
+    if (cleanNames.length !== 2) return setError('Esta versión requiere exactamente dos participantes.')
     if (cleanNames.some((name, i) => cleanNames.findIndex((item) => item.toLowerCase() === name.toLowerCase()) !== i))
       return setError('Los nombres deben ser diferentes.')
     if (!categories.length) return setError('Seleccioná al menos una categoría.')
+    const pool = filterQuestions(questions, categories, difficulty)
+    const maxTandas = Math.floor(pool.length / 5)
+    if (pool.length < 5) return setError('Necesitás al menos 5 preguntas con los filtros actuales.')
+    if (rounds > maxTandas) return setError(`Solo hay preguntas suficientes para ${maxTandas} tanda(s) sin repetir.`)
     const config: GameConfig = { players: cleanNames, categories, rounds, difficulty }
     navigate('/game', { state: { config } })
   }
@@ -47,7 +52,7 @@ export default function ConfigPage() {
               <input value={name} onChange={(event) => updateName(index, event.target.value)} placeholder={`Nombre ${index + 1}`} />
             </label>
           ))}
-          <button type="button" className="text-button" onClick={() => setNames((current) => [...current, ''])}>+ Agregar jugador</button>
+          <p className="muted">La nueva mecánica está diseñada para dos participantes.</p>
         </fieldset>
         <fieldset>
           <legend>Categorías</legend>
